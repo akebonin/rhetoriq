@@ -1,0 +1,15 @@
+# Security (NEVER UPLOAD THIS)
+.env
+
+# Python junk
+__pycache__/
+*.py[cod]
+venv/
+.pytest_cache/
+
+# System junk
+.DS_Store
+Thumbs.db
+
+# Docker junk
+.dockerignore

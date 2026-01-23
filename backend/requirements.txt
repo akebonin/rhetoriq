@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pydantic
+python-multipart
+google-generativeai
+yt-dlp
+moviepy==1.0.3
+librosa
+numpy
+opencv-python-headless

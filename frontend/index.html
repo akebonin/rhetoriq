@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Rhetoriq – Forensic Narrative Analysis</title>
+  <meta name="description" content="Adversarial AI engine for detecting narrative manipulation in media." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <link rel="icon" type="image/png" href="logo.png">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0e0e11;
+      color: #f2f2f2;
+      margin: 0;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.5;
+    }
+    .logo { width: 140px; height: auto; margin-bottom: 8px; display: block; opacity: 0.9; }
+    h1 { font-size: 2.5rem; margin: 0; text-align: center; letter-spacing: -1.5px; background: linear-gradient(135deg, #fff 30%, #666 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    p.subtitle { color: #666; text-align: center; margin-top: 4px; margin-bottom: 40px; font-size: 1.1rem; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; }
+    
+    /* INFO SECTION (Restored) */
+    .info-container { max-width: 800px; width: 100%; margin-bottom: 32px; text-align: center; }
+    .definition-card { background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 24px; margin-bottom: 24px; position: relative; overflow: hidden; }
+    .definition-card::before { content: ""; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: #ff4d4d; }
+    .def-title { font-size: 0.9rem; color: #ff4d4d; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 8px; font-weight: 700; display: block; }
+    .def-text { color: #ddd; font-size: 1.05rem; max-width: 600px; margin: 0 auto; }
+    
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .step-item { background: #131318; border: 1px solid #222; border-radius: 8px; padding: 16px; text-align: left; }
+    .step-num { display: inline-block; background: #222; color: #fff; font-size: 0.8rem; font-weight: bold; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; }
+    .step-desc { font-size: 0.9rem; color: #888; }
+
+    .card { background: #16161d; border-radius: 12px; padding: 24px; width: 100%; max-width: 800px; margin-bottom: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.05); }
+    
+    /* INPUT STYLES */
+    .input-group { display: flex; gap: 12px; flex-wrap: wrap; }
+    input[type="text"] { flex: 1; background: #0e0e11; border: 1px solid #333; color: #fff; padding: 12px 16px; border-radius: 6px; font-size: 1rem; min-width: 250px; transition: all 0.2s; }
+    input[type="text"]:focus { outline: none; border-color: #666; }
+    input[type="text"]:disabled { color: #fff; font-weight: 500; cursor: default; }
+    
+    .input-success {
+      border-color: #00ff00 !important;
+      background: rgba(0, 255, 0, 0.05) !important;
+      color: #00ff00 !important;
+      font-weight: bold;
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.1) !important;
+    }
+
+    button { background: linear-gradient(135deg, #ff4d4d 0%, #cc0000 100%); color: white; border: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; font-size: 1rem; white-space: nowrap; }
+    button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(204, 0, 0, 0.3); }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; background: #333; }
+    
+    .file-upload-btn { background: #222; border: 1px solid #333; color: #ccc; padding: 12px 20px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; transition: background 0.2s; font-weight: 500; }
+    .file-upload-btn:hover { background: #333; color: #fff; }
+    input[type="file"] { display: none; }
+
+    /* CHART FIX CONTAINER */
+    .chart-container {
+      position: relative;
+      height: 300px;
+      width: 100%;
+      margin-top: 16px;
+    }
+
+    .status-msg { margin-top: 16px; font-size: 0.9rem; color: #666; text-align: center; min-height: 24px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .disclaimer { font-size: 0.75rem; color: #444; text-align: center; max-width: 600px; margin-top: 32px; }
+    .hidden { display: none; }
+    #toggleAudio { margin-top: 24px; width: 100%; background: #222; border: 1px solid #333; color: #888; padding: 12px; border-radius: 8px; transition: all 0.2s; }
+    #toggleAudio:hover { background: #2a2a2a; color: #fff; }
+    .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.1); border-left-color: #ff4d4d; border-radius: 50%; animation: spin 1s linear infinite; display: inline-block; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <img src="logo.png" alt="Rhetoriq Logo" class="logo" />
+  <h1>rhetoriq</h1>
+  <p class="subtitle">The Narrative Forensics Engine</p>
+
+  <!-- Educational Section Restored -->
+  <div class="info-container">
+    <div class="definition-card">
+      <span class="def-title">System Definition</span>
+      <div class="def-text">
+        Rhetoriq is an adversarial AI engine that reverse-engineers video content. It deconstructs the <strong>audio</strong>, <strong>visual</strong>, and <strong>linguistic</strong> signals creators use to engineer urgency, while simultaneously exposing <strong>logical fallacies</strong> and hidden assumptions used to mask weak arguments.
+      </div>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-item">
+        <div class="step-num">01. INGEST</div>
+        <div class="step-desc">Upload a video file or paste a URL. The system extracts raw frames and audio tracks.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">02. INTERROGATE</div>
+        <div class="step-desc">Gemini 3 analyzes the signal to build a pressure curve and detect reasoning leaks (fallacies, causal gaps).</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">03. EXPOSE</div>
+        <div class="step-desc">Review the Coercion Index and Reasoning Integrity Score to isolate specific moments of manipulation.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="inputCard">
+    <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+      <span style="font-size: 0.8rem; color: #888; text-transform: uppercase; letter-spacing: 1px;">Supported Formats: YouTube / MP4</span>
+      <span style="font-size: 0.8rem; color: #00e5ff; font-weight: bold;">⚡ MAX DURATION: 10 MINUTES</span>
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="videoUrlInput" placeholder="Paste YouTube/Video URL..." />
+      
+      <label class="file-upload-btn">
+        📂 Select File
+        <input type="file" id="videoFileInput" accept="video/*" />
+      </label>
+
+      <button id="analyzeBtn">Analyze Signal</button>
+    </div>
+    
+    <div id="statusMsg" class="status-msg"></div>
+
+    <div id="consoleLogs" class="hidden" style="
+        background: #000; color: #00ff00; font-family: 'Courier New', monospace; font-size: 0.85rem; 
+        padding: 16px; border-radius: 6px; border: 1px solid #333; width: 100%; box-sizing: border-box;
+        height: 150px; overflow-y: auto; margin-top: 12px; box-shadow: inset 0 0 10px rgba(0,0,0,0.8); text-align: left;
+    ">
+      <div style="opacity: 0.5; border-bottom: 1px solid #333; margin-bottom: 8px; padding-bottom: 4px;">// SYSTEM_LOGS :: STREAMING</div>
+      <div id="logContent"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="resultsCard">
+    <div style="background: #000; border-radius: 8px; overflow: hidden; margin-bottom: 24px; border: 1px solid #333; position: relative; aspect-ratio: 16/9;">
+      <video id="forensicPlayer" controls style="width: 100%; height: 100%; object-fit: contain; display: block;"></video>
+      <div id="ytPlayer" style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; display: none;"></div>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h3 style="margin: 0; color: #fff; font-size: 1.1rem;">Narrative Pressure Curve</h3>
+      <span style="font-size: 0.8rem; color: #888;">ℹ️ Click any point on the chart to jump to that moment</span>
+    </div>
+    
+    <!-- 🟢 CHART CONTAINER WRAPPER (This fixes the desktop height issue) -->
+    <div class="chart-container">
+      <canvas id="pressureChart"></canvas>
+    </div>
+
+    <button id="toggleAudio">🎧 Disable Audio Influence</button>
+  </div>
+
+  <div id="summaryCard" class="card hidden">
+    <div style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 16px; margin-bottom: 16px;">
+      <h2 style="margin: 0; font-size: 1.2rem; color: #fff;">📋 Forensic Analysis</h2>
+    </div>
+    <div style="background: #1a1a20; padding: 16px; border-radius: 8px; margin-bottom: 24px; border: 1px solid #333;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+        <span style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #888;">Coercion Index</span>
+        <span id="coercionScore" style="font-weight: 700; color: #fff;">0.0 / 1.0</span>
+      </div>
+      <div style="width: 100%; height: 12px; background: #333; border-radius: 6px; overflow: hidden; position: relative;">
+        <div id="coercionBar" style="width: 0%; height: 100%; background: #444; transition: width 1s ease, background 0.5s;"></div>
+      </div>
+      <div id="coercionLabel" style="font-size: 0.9rem; margin-top: 8px; text-align: right; color: #aaa;">Calculating Threat Level...</div>
+    </div>
+    <div style="margin-bottom: 24px;">
+      <span style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #888;">Primary Emotional Target</span>
+      <div id="targetEmotion" style="font-size: 1.8rem; font-weight: 700; color: #ff4d4d; margin-top: 4px;">Analyzing...</div>
+      <p id="targetRationale" style="color: #ccc; margin-top: 8px; line-height: 1.5;"></p>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); padding: 16px; border-radius: 8px; margin-bottom: 24px;">
+      <h3 style="margin-top: 0; font-size: 1rem; color: #ddd;">⚠️ Strategy Summary</h3>
+      <p id="strategySummary" style="color: #aaa; line-height: 1.6; margin-bottom: 0;"></p>
+    </div>
+    <div>
+      <h3 style="font-size: 1rem; color: #ddd; margin-bottom: 12px;">Top Manipulation Moments</h3>
+      <div id="keyMomentsList" style="display: flex; flex-direction: column; gap: 12px;"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="logicCard" style="border-left: 4px solid #00e5ff;">
+    <div style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 16px; margin-bottom: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="margin: 0; font-size: 1.2rem; color: #fff;">🧠 Reasoning Integrity</h2>
+        <span id="logicScore" style="font-weight: 700; color: #00e5ff;">100% / SOUND</span>
+      </div>
+      <div style="width: 100%; height: 8px; background: #333; border-radius: 6px; overflow: hidden; position: relative; margin-top: 12px;">
+        <div id="logicBar" style="width: 100%; height: 100%; background: #00e5ff; transition: width 1s ease, background 0.5s;"></div>
+      </div>
+      <div id="logicLabel" style="font-size: 0.8rem; margin-top: 8px; text-align: right; color: #aaa;">Analysis Pending...</div>
+    </div>
+    <div id="logicLeaksList" style="display: flex; flex-direction: column; gap: 12px;"></div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>DISCLAIMER:</strong> Rhetoriq is a prototype narrative analysis tool powered by Experimental Gemini 3 Models. 
+    Analysis is probabilistic and should be used for educational forensics only, not as absolute truth.
+  </div>
+
+  <script src="pressure.js"></script>
+</body>
+</html>
