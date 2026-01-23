@@ -1,5 +1,3 @@
-Here is the properly formatted Markdown for your `README.md`. I have fixed the indentation, code blocks, and list spacing to ensure it renders cleanly on GitHub and other viewers.
-
 ```markdown
 # Rhetoriq: The Narrative Forensics Engine
 
